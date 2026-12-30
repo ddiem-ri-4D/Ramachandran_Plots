@@ -1,5 +1,32 @@
 # Ramachandran Plots
 
+Ramachandran plots of the dihedral angles in a PDB structure, drawn over an
+empirical background built from the Top8000 peptide set.
+
+## Origin
+
+This repository is a derivative of
+[Joseph-Ellaway/ramachandran_plotter](https://github.com/Joseph-Ellaway/ramachandran_plotter),
+by Joseph I. J. Ellaway, released under the MIT licence. The plotting code, the
+Top8000 background data and the example structure all come from that project,
+and its licence and author notices are kept here unchanged.
+
+I use it for the dihedral-angle features in
+[epiTCR-KDA](https://github.com/ddiem-ri-4D/epiTCR-KDA). If you are looking for
+the maintained version of the tool itself, go upstream.
+
+What differs here, beyond documentation:
+
+- `DataFrame.append` replaced with `pd.concat`, so the code runs on pandas 2.0
+  and later, where `append` no longer exists. Without this the tool fails and
+  reports `ERROR: Invalid PDB file`, because a bare `except` catches the real
+  error and prints a misleading message.
+- The matplotlib style name is resolved at runtime, since `seaborn-poster` was
+  renamed `seaborn-v0_8-poster` in matplotlib 3.6.
+- `os.system("rm ...")` replaced with `os.remove`.
+- Output names are built from the input file's basename, so an absolute `--pdb`
+  path is no longer pasted inside `--out_dir`.
+
 ## Requirements
 
 Python 3.8

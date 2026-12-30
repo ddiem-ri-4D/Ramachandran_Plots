@@ -12,6 +12,11 @@
 	 - If required, the script could be implemented into existing protein analysis 
 	   pipelines by importing this function ( main() ).
 	====================================================================================
+
+	Author information:
+	 - Joseph I. J. Ellaway
+	 - josephellaway@gmail.com
+	 - https://github.com/Joseph-Ellaway
 """
 
 # Removes warning messages from Biopython. Comment out to debug
@@ -20,6 +25,8 @@ warnings.filterwarnings("ignore")
 
 import Bio.PDB
 import pandas as pd
+import os
+
 import numpy as np
 import math
 
@@ -227,13 +234,13 @@ def ModelDihedrals(model, model_num, iter_chains=True, chain_id=None):
 
 		for chain in model:
 			chain_summaryDF = ChainSummary(chain)
-			model_summaryDF = model_summaryDF.append(chain_summaryDF, ignore_index=True)
+			model_summaryDF = pd.concat([model_summaryDF, chain_summaryDF], ignore_index=True)
 
 	# If multiple chains are present, default: calculate dihedrals from all chains
 	else:
 		chain = model[chain_id]
 		chain_summaryDF = ChainSummary(chain)
-		model_summaryDF = model_summaryDF.append(chain_summaryDF, ignore_index=True)
+		model_summaryDF = pd.concat([model_summaryDF, chain_summaryDF], ignore_index=True)
 
 	# Append model number information to final DataFrame
 	model_ID_list = [model_num] * len(model_summaryDF)
@@ -258,7 +265,8 @@ def ExtractDihedrals(pdb_file_name=None, iter_models=True, model_number=0,
 
 		# Attempts to extract information from PDB file
 		try:
-			pdb_code = pdb_file_name[:-4]
+			# Label and output name come from the file's own name, not its full path
+			pdb_code = os.path.splitext(os.path.basename(pdb_file_name))[0]
 			pdb_summaryDF = pd.DataFrame(columns=["ModelID","chainID","residueName",
 													"residueIndex","phi","psi","type"])
 
@@ -270,7 +278,7 @@ def ExtractDihedrals(pdb_file_name=None, iter_models=True, model_number=0,
 				for model in models:
 
 					model_dihedrals = ModelDihedrals(model, model_number, iter_chains, chain_id)
-					pdb_summaryDF = pdb_summaryDF.append(model_dihedrals, ignore_index=True)
+					pdb_summaryDF = pd.concat([pdb_summaryDF, model_dihedrals], ignore_index=True)
 
 					model_number += 1
 
@@ -279,7 +287,7 @@ def ExtractDihedrals(pdb_file_name=None, iter_models=True, model_number=0,
 				try:
 					model = Bio.PDB.PDBParser().get_structure(pdb_code, pdb_file_name)[model_number]
 					model_dihedrals = ModelDihedrals(model, model_number)
-					pdb_summaryDF = pdb_summaryDF.append(model_dihedrals, ignore_index=True)
+					pdb_summaryDF = pd.concat([pdb_summaryDF, model_dihedrals], ignore_index=True)
 				# Invalid model number given 
 				except:
 					inv_model = True
