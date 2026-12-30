@@ -18,6 +18,11 @@
 	 - If required, the script could be implemented into existing protein analysis 
 	   pipelines by importing this function ( main() )
 	====================================================================================
+
+	Author information:
+	 - Joseph I. J. Ellaway
+	 - josephellaway@gmail.com
+	 - https://github.com/Joseph-Ellaway
 """
 
 # Base functions
@@ -49,7 +54,10 @@ def main(pdb, itmod, model_num, itchain, chain_num, plot_type, out_dir, verb, sa
 	# User input determines background
 	plot_type = options[int(plot_type)]				
 	# Out file name
-	plot_name = str(out_dir + '/' + pdb[:-4] + '_' + plot_type + "RamachandranPlot_tmp")
+	# Build the output name from the file's own name so that an absolute
+	# input path cannot be pasted inside out_dir
+	_stem = os.path.splitext(os.path.basename(pdb))[0]
+	plot_name = os.path.join(out_dir, _stem + '_' + plot_type + "RamachandranPlot_tmp")
 
 
 
@@ -112,7 +120,10 @@ def main(pdb, itmod, model_num, itchain, chain_num, plot_type, out_dir, verb, sa
 	# Plotting user's PDB dihedral angles
 	VerboseStatement(verb, "Plotting Ramachandran diagram")
 
-	plt.style.use("seaborn-poster")
+	for _style in ("seaborn-v0_8-poster", "seaborn-poster"):
+		if _style in plt.style.available:
+			plt.style.use(_style)
+			break
 
 	fig, ax = plt.subplots(1,1, figsize=figure_size, tight_layout=True)		# Defining plot area. 
 
@@ -145,8 +156,7 @@ def main(pdb, itmod, model_num, itchain, chain_num, plot_type, out_dir, verb, sa
 		# ... as PDF
 		plt.savefig(str(plot_name[:-4] + '.' + file_type), bbox_inches=0, pad_inches=None)
 	
-	rm_command = str("rm " + plot_name + ".png")
-	os.system(rm_command)
+	os.remove(str(plot_name + ".png"))
 
 	plt.close()
 
